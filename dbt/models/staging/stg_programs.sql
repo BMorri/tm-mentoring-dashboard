@@ -14,5 +14,8 @@ select
     trim(application_required)   as application_required,
     trim(application_timeline)   as application_timeline,
     -- Displayed link text, as Sigma shows it; fall back to the hyperlink target when the text is blank
-    trim(coalesce(nullif(trim(link), ''), link_target)) as link
-from read_parquet('{{ var("staged_dir") }}/programs.parquet')
+    -- Confirmed fixes to the source live in seeds/source_corrections.csv
+    coalesce(c.corrected_value, trim(coalesce(nullif(trim(link), ''), link_target))) as link
+from read_parquet('{{ var("staged_dir") }}/programs.parquet') p
+left join {{ ref('source_corrections') }} c
+    on c.program_provider = trim(p.program_provider) and c.field = 'link'

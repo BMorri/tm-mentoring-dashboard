@@ -31,13 +31,15 @@ rerun the three steps, and commit `app/public/data/`. Pushing to `main` redeploy
 with the Program Provider control cleared. `tests/answer_key_matches_sigma.sql` compares every field
 (264 checks) and fails on any difference not listed in `seeds/known_source_changes.csv`.
 
-Current result: 261 fields match exactly; 3 links differ because the December 2026 sheet changed them:
+Current result: 262 fields match exactly; 2 links differ because the December 2026 sheet updated them:
 
 | Program | Change | Status |
 |---|---|---|
 | WMEA (Wyoming) | Google Doc link replaced by wyomea.org mentorship page | Intentional update |
 | LMEA (Louisiana) | URL slug changed to `lmea-mentorship-program` | Intentional update |
-| MMEA (Missouri) | Now points at the Arkansas (arkmea.org) page; Sigma had `http://mmea.net/` | **Needs review** |
+
+The December sheet also pointed Missouri at the Arkansas (arkmea.org) page. Bob confirmed `http://mmea.net/`,
+so `seeds/source_corrections.csv` restores it until the sheet is fixed.
 
 The December sheet adds 7 programs not in Sigma (Nebraska MEA, Minnesota Band Directors, MN ACDA,
 Yamaha, Music Will, Florida Bandmasters, Education Through Music), for 29 in total.
