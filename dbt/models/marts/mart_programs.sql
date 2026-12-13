@@ -1,24 +1,19 @@
--- The directory table: the 12 Sigma columns plus helper fields for filters.
--- Helper fields are additive; the 12 source columns are unchanged.
+-- The dashboard table: cleaned program details plus fields that drive the filters.
+with p as (select * from {{ ref('int_programs_clean') }})
 select
-    source_row,
-    program_provider,
-    description,
-    geographic_reach,
-    target_audience,
-    duration,
-    how_offered,
-    specialty_areas,
-    mentee_compensation,
-    mentor_compensation,
-    application_required,
-    application_timeline,
-    link,
+    p.*,
     -- State named in parentheses, e.g. "CMEA (California)" -> California
     -- (a few state organizations name the state without parentheses; see seeds/provider_states.csv)
     coalesce(nullif(trim(regexp_extract(p.program_provider, '\(([^)]*)\)?', 1)), ''), ps.state_name) as state_name,
-    case when geographic_reach = 'National' then 'National' else 'State' end as reach_type,
-    link like 'mailto:%' as link_is_email
-from {{ ref('stg_programs') }} p
-left join {{ ref('provider_states') }} ps using (program_provider)
-order by source_row
+    case when p.geographic_reach = 'National' then 'National' else 'State' end as reach_type,
+    -- Multi-value fields as tag lists
+    list_transform(string_split(p.target_audience, ','), lambda x: trim(x)) as audience_tags,
+    list_transform(string_split(p.duration, ','), lambda x: trim(x))        as duration_tags,
+    list_transform(string_split(p.specialty_areas, ','), lambda x: trim(x)) as specialty_tags,
+    -- Filter flags
+    p.target_audience ilike '%First%'          as early_career_focus,
+    p.how_offered in ('Virtual', 'Hybrid')     as virtual_option,
+    p.application_required = 'No'              as no_application
+from p
+left join {{ ref('provider_states') }} ps on ps.program_provider = p.source_program_provider
+order by p.source_row

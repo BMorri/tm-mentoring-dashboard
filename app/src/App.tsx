@@ -1,8 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { loadPrograms, type Program } from "./data";
 import { isEmbed, startHeightReporting } from "./embed";
 
-/** Mirror of the Sigma "TM Mentoring 2026" page: pick one program, see its details. */
+const SPECIALTIES = ["Band", "Choir", "Orchestra", "Elementary/General Music", "Modern music/styles"];
+const ANY_SPECIALTY = "Mentee's choice";
+
+type Filters = { state: string; specialty: string; earlyCareer: boolean; virtual: boolean; noApplication: boolean };
+const NO_FILTERS: Filters = { state: "", specialty: "", earlyCareer: false, virtual: false, noApplication: false };
+
+function matches(p: Program, f: Filters) {
+  // A state shows its own programs plus national ones, which are open to everyone.
+  if (f.state && !(p.state_name === f.state || p.reach_type === "National")) return false;
+  // Programs that match mentors to the mentee's area count for every specialty.
+  if (f.specialty && !(p.specialty_tags.includes(f.specialty) || p.specialty_tags.includes(ANY_SPECIALTY))) return false;
+  if (f.earlyCareer && !p.early_career_focus) return false;
+  if (f.virtual && !p.virtual_option) return false;
+  if (f.noApplication && !p.no_application) return false;
+  return true;
+}
+
+/** Sigma "TM Mentoring 2026" layout, plus filters that narrow the program list. */
 export default function App() {
   const [programs, setPrograms] = useState<Program[] | null>(null);
   const [provider, setProvider] = useState<string>("");
@@ -24,7 +41,25 @@ export default function App() {
     history.replaceState(null, "", url);
   };
 
-  const p = programs?.find((x) => x.program_provider === provider);
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const states = useMemo(
+    () => [...new Set((programs ?? []).map((x) => x.state_name).filter((x): x is string => !!x))].sort(),
+    [programs],
+  );
+  const matching = useMemo(
+    () => (programs ?? []).filter((x) => matches(x, filters))
+      .sort((a, b) => a.program_provider.localeCompare(b.program_provider)),
+    [programs, filters],
+  );
+  const filtered = filters !== NO_FILTERS;
+
+  // Keep the selected program inside the filtered list.
+  useEffect(() => {
+    if (matching.length && !matching.some((x) => x.program_provider === provider)) choose(matching[0].program_provider);
+  }, [matching]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setFilters({ ...filters, [k]: v });
+  const p = matching.length ? programs?.find((x) => x.program_provider === provider) : undefined;
 
   return (
     <div className={`viz-root${isEmbed ? " embed" : ""}`}>
@@ -36,7 +71,7 @@ export default function App() {
         <div className="side">
           <label className="side-label" htmlFor="provider">Select a Program Provider</label>
           <select id="provider" value={provider} onChange={(e) => choose(e.target.value)} disabled={!programs}>
-            {(programs ?? []).map((x) => (
+            {matching.map((x) => (
               <option key={x.program_provider} value={x.program_provider}>{x.program_provider}</option>
             ))}
           </select>
@@ -48,9 +83,37 @@ export default function App() {
         </div>
       </div>
 
+      <section className="finder" aria-label="Narrow the list of programs">
+        <div className="finder-title">Find a program that fits</div>
+        <div className="finder-controls">
+          <label>
+            <span>Your state</span>
+            <select value={filters.state} onChange={(e) => set("state", e.target.value)}>
+              <option value="">All states</option>
+              {states.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Specialty</span>
+            <select value={filters.specialty} onChange={(e) => set("specialty", e.target.value)}>
+              <option value="">Any specialty</option>
+              {SPECIALTIES.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </label>
+          <label className="check"><input type="checkbox" checked={filters.earlyCareer} onChange={(e) => set("earlyCareer", e.target.checked)} /> Early-career focus</label>
+          <label className="check"><input type="checkbox" checked={filters.virtual} onChange={(e) => set("virtual", e.target.checked)} /> Virtual or hybrid</label>
+          <label className="check"><input type="checkbox" checked={filters.noApplication} onChange={(e) => set("noApplication", e.target.checked)} /> No application required</label>
+        </div>
+        <div className="finder-status" aria-live="polite">
+          <strong>{matching.length}</strong> of {programs?.length ?? 0} programs match
+          {filters.state && <> &middot; includes national programs open to all states</>}
+          {filtered && <button className="clear" onClick={() => setFilters(NO_FILTERS)}>Clear filters</button>}
+        </div>
+      </section>
+
       <section className="description" aria-live="polite">
         <h2>Program Description</h2>
-        <p>{p?.description}</p>
+        <p>{p ? p.description : programs && "No programs match these filters. Try clearing one."}</p>
       </section>
 
       <div className="band">

@@ -1,7 +1,7 @@
--- Field-by-field comparison of the rebuilt directory with the Sigma "TM Mentoring 2026" table
+-- Field-by-field comparison of the staged (uncleaned) source with the Sigma "TM Mentoring 2026" table
 -- (22 programs from the 08.12.25 CSV). Values compared after trimming whitespace.
 with sigma as (select * from {{ ref('sigma_answer_key') }}),
-     ours  as (select * from {{ ref('mart_programs') }}),
+     ours  as (select * from {{ ref('stg_programs') }}),
      pairs as (
         select trim(s.program_provider) as program_provider, f.field, trim(f.sigma_value) as sigma_value, trim(f.our_value) as our_value
         from sigma s

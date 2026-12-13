@@ -31,7 +31,7 @@ rerun the three steps, and commit `app/public/data/`. Pushing to `main` redeploy
 
 `dbt/seeds/sigma_answer_key.csv` holds the 22 programs from the Sigma table (08.12.25 CSV), queried
 with the Program Provider control cleared. `tests/answer_key_matches_sigma.sql` compares every field
-(264 checks) and fails on any difference not listed in `seeds/known_source_changes.csv`.
+(264 checks) against `stg_programs`, the source as entered, and fails on any difference not listed in `seeds/known_source_changes.csv`.
 
 Current result: 262 fields match exactly; 2 links differ because the December 2026 sheet updated them:
 
@@ -79,8 +79,17 @@ Auto-height (optional): the page posts its height to the parent window.
 
 The cards drop to two columns below 1000px wide and one column below 560px.
 
-## Known data quirks (left as-is in the mirror)
+## Revisions beyond the Sigma mirror
 
-"Muli-year" (typo for Multi-year, 6 programs), "PMEA (Pennsylvania" (missing parenthesis),
-"ASTA iprovides", inconsistent "none" / "N/A" / "Rolling" timelines, and comma-separated
-multi-value fields (target audience, duration, specialty areas). Candidates for the revise pass.
+**Data cleanup** (`dbt/models/intermediate/int_programs_clean.sql`; the staged source is untouched):
+"Muli-year" to "Multi-year", "PMEA (Pennsylvania" closing parenthesis, double space in "IAAE (Iowa)",
+description typos (iprovides, discipine, opportunites, clincians), and timelines standardized
+("none" / "N/A" to "None listed", "Due Sept 15th" to "Due September 15", "August 15th" to "Due August 15").
+
+**Finder filters** (above the description panel) narrow the provider dropdown, which is now alphabetical:
+- *Your state*: that state's programs plus national programs (national ones are open to everyone).
+  State comes from the provider name or `seeds/provider_states.csv`; Education Through Music has no
+  state yet, so it only shows under All states.
+- *Specialty*: programs tagged with that specialty plus those that match mentors to the mentee's area ("Mentee's choice").
+- *Early-career focus* (target audience mentions first-year / first 1-3 / 1-5 years), *Virtual or hybrid*,
+  *No application required*.

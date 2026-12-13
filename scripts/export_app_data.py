@@ -17,7 +17,8 @@ con = duckdb.connect(db, read_only=True)
 rel = con.sql("""
     select program_provider, description, geographic_reach, target_audience, duration, how_offered,
            specialty_areas, mentee_compensation, mentor_compensation, application_required,
-           application_timeline, link, state_name, reach_type
+           application_timeline, link, state_name, reach_type,
+           specialty_tags, early_career_focus, virtual_option, no_application
     from mart_programs order by source_row
 """)
 rows = rel.fetchall()

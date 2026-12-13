@@ -1,7 +1,7 @@
 version: 2
 models:
   - name: mart_programs
-    description: One row per mentoring program; the 12 Sigma columns plus filter helpers.
+    description: One row per mentoring program, cleaned, with filter fields.
     columns:
       - name: program_provider
         data_tests: [not_null, unique]
@@ -10,3 +10,8 @@ models:
       - name: reach_type
         data_tests:
           - accepted_values: {arguments: {values: ['National', 'State']}}
+      - name: duration
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Multi-year', 'Multi-year, Year-long', 'Year-long', 'Short (less than one semester)', 'Varies']

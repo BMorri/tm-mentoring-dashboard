@@ -13,6 +13,10 @@ export type Program = {
   link: string | null;
   state_name: string | null;
   reach_type: "National" | "State";
+  specialty_tags: string[];
+  early_career_focus: boolean;
+  virtual_option: boolean;
+  no_application: boolean;
 };
 
 export async function loadPrograms(): Promise<Program[]> {

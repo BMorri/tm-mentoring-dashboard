@@ -10,6 +10,7 @@ vars:
 models:
   tm_mentoring:
     staging: {+materialized: view}
+    intermediate: {+materialized: table}
     marts: {+materialized: table}
 seeds:
   tm_mentoring:
