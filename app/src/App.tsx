@@ -1,110 +1,90 @@
-import { useEffect, useMemo, useState } from "react";
-import { COLUMNS, loadPrograms, type Program } from "./data";
+import { useEffect, useState } from "react";
+import { loadPrograms, type Program } from "./data";
 import { isEmbed, startHeightReporting } from "./embed";
-import { ProviderFilter } from "./ProviderFilter";
 
+/** Mirror of the Sigma "TM Mentoring 2026" page: pick one program, see its details. */
 export default function App() {
   const [programs, setPrograms] = useState<Program[] | null>(null);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [query, setQuery] = useState("");
+  const [provider, setProvider] = useState<string>("");
 
-  useEffect(() => { loadPrograms().then(setPrograms); startHeightReporting(); }, []);
+  useEffect(() => {
+    loadPrograms().then((ps) => {
+      setPrograms(ps);
+      // ?provider=<name> preselects a program (useful for links and embeds); otherwise the first one, as in Sigma.
+      const wanted = new URLSearchParams(location.search).get("provider");
+      setProvider(ps.find((p) => p.program_provider === wanted)?.program_provider ?? ps[0]?.program_provider ?? "");
+    });
+    startHeightReporting();
+  }, []);
 
-  const providers = useMemo(() => (programs ?? []).map((p) => p.program_provider), [programs]);
-  const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return (programs ?? []).filter(
-      (p) =>
-        (selected.length === 0 || selected.includes(p.program_provider)) &&
-        (!q || COLUMNS.some(({ key }) => String(p[key] ?? "").toLowerCase().includes(q))),
-    );
-  }, [programs, selected, query]);
+  const choose = (name: string) => {
+    setProvider(name);
+    const url = new URL(location.href);
+    url.searchParams.set("provider", name);
+    history.replaceState(null, "", url);
+  };
+
+  const p = programs?.find((x) => x.program_provider === provider);
 
   return (
     <div className={`viz-root${isEmbed ? " embed" : ""}`}>
-      {!isEmbed && (
-        <header>
-          <h1>Music Educator Mentoring Opportunities</h1>
-          <p className="sub">Mentoring programs for music teachers offered by national organizations and state associations.</p>
-        </header>
-      )}
-      <main>
-        <div className="filters">
-          <ProviderFilter options={providers} selected={selected} onChange={setSelected} />
-          <label className="filter">
-            Search
-            <input type="search" value={query} placeholder="Keyword, state, specialty…" onChange={(e) => setQuery(e.target.value)} />
-          </label>
-          <span className="count" aria-live="polite">
-            {programs ? `${rows.length} of ${programs.length} programs` : "Loading…"}
-          </span>
+      <div className="logo-row">
+        <img className="logo" src="./brand/teachmusic.png" alt="Teach Music" />
+      </div>
+
+      <div className="title-row">
+        <div className="side">
+          <label className="side-label" htmlFor="provider">Select a Program Provider</label>
+          <select id="provider" value={provider} onChange={(e) => choose(e.target.value)} disabled={!programs}>
+            {(programs ?? []).map((x) => (
+              <option key={x.program_provider} value={x.program_provider}>{x.program_provider}</option>
+            ))}
+          </select>
         </div>
-        <ProgramTable rows={rows} />
-      </main>
-      {!isEmbed && (
-        <footer>
-          <img className="footer-logo" src="./brand/quadrant-white.svg" alt="Quadrant Research" />
-          <p>
-            Source: TeachMusic mentoring opportunities survey of program providers. Program details are as reported by each provider;
-            check the program's own page for current information.
-            <br />Copyright © 2026 Quadrant Research. All Rights Reserved.
-          </p>
-        </footer>
-      )}
+        <h1>Music Education Mentoring Dashboard</h1>
+        <div className="side">
+          <div className="side-label">Geographic Reach</div>
+          <div className="side-value">{p?.geographic_reach}</div>
+        </div>
+      </div>
+
+      <section className="description" aria-live="polite">
+        <h2>Program Description</h2>
+        <p>{p?.description}</p>
+      </section>
+
+      <div className="band">
+        <Card title="Program Target Audience*" value={p?.target_audience} />
+        <Card title="Duration of Mentorship" value={p?.duration} />
+        <Card title="How Offered" subtitle="(In Person, Hybrid, Virtual)" value={p?.how_offered} />
+        <Card title="Specialty Areas (If Any)" value={p?.specialty_areas} />
+      </div>
+      <div className="band">
+        <Card title="Mentee Compensation" value={p?.mentee_compensation} />
+        <Card title="Mentor Compensation" value={p?.mentor_compensation} />
+        <Card title="Application Required?" value={p?.application_required} />
+        <Card title="Application Timeline?" value={p?.application_timeline} />
+      </div>
+
+      <div className="link-row">
+        {p?.link && (
+          <a className="link-button" href={p.link} target="_blank" rel="noreferrer">Page/Application Link</a>
+        )}
+      </div>
+
+      <p className="footnote">
+        *Options include: First year teacher, First 1-3 years' teacher, First 1-5 years, New to specialty area, or All
+      </p>
     </div>
   );
 }
 
-function ProgramTable({ rows }: { rows: Program[] }) {
+function Card({ title, subtitle, value }: { title: string; subtitle?: string; value?: string | null }) {
   return (
-    <div className="table-wrap">
-      <table>
-        <thead>
-          <tr>{COLUMNS.map((c) => <th key={c.key} scope="col">{c.label}</th>)}</tr>
-        </thead>
-        <tbody>
-          {rows.map((p) => (
-            <tr key={p.program_provider}>
-              {COLUMNS.map(({ key, label }) => (
-                <td key={key} data-label={label} className={`col-${key}`}>
-                  {key === "description" ? <Description text={p.description} /> :
-                   key === "link" ? <ProgramLink href={p.link} /> :
-                   key === "program_provider" ? <strong>{p[key]}</strong> : p[key]}
-                </td>
-              ))}
-            </tr>
-          ))}
-          {rows.length === 0 && (
-            <tr><td colSpan={COLUMNS.length} className="empty">No programs match these filters.</td></tr>
-          )}
-        </tbody>
-      </table>
+    <div className="card">
+      <h3>{title}</h3>
+      {subtitle && <div className="card-sub">{subtitle}</div>}
+      <div className="card-value">{value}</div>
     </div>
-  );
-}
-
-function Description({ text }: { text: string | null }) {
-  const [open, setOpen] = useState(false);
-  if (!text) return null;
-  const long = text.length > 180;
-  return (
-    <span>
-      {open || !long ? text : `${text.slice(0, 170).trimEnd()}…`}
-      {long && (
-        <button className="more" onClick={() => setOpen(!open)} aria-expanded={open}>
-          {open ? "Less" : "More"}
-        </button>
-      )}
-    </span>
-  );
-}
-
-function ProgramLink({ href }: { href: string | null }) {
-  if (!href) return null;
-  const email = href.startsWith("mailto:");
-  return (
-    <a href={href} target="_blank" rel="noreferrer">
-      {email ? "Email program contact" : "Visit program page"}
-    </a>
   );
 }

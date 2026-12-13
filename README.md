@@ -1,7 +1,9 @@
 # TeachMusic mentoring opportunities directory
 
-A static, embeddable rebuild of the Sigma workbook **TM Mentoring 2026**: a filterable directory of
-mentoring programs for music educators. Same pattern as the Prop 28 rebuild
+A static, embeddable rebuild of the Sigma workbook **TM Mentoring 2026** ("Music Education Mentoring
+Dashboard"): pick a program provider and see that program's description, eight detail cards and its
+page/application link. Layout and colors follow the Sigma page; the Teach Music logo is in
+`app/public/brand/teachmusic.png`. Same pattern as the Prop 28 rebuild
 (dbt + DuckDB pipeline, React front end on Cloudflare Pages).
 
 ## Pipeline
@@ -54,7 +56,8 @@ Or as a Worker (static assets): connect the repo under Workers, root directory `
 
 ## Embedding
 
-Add `?embed=1` to hide the page header and footer. Basic embed:
+`?embed=1` trims the outer padding for iframes. `?provider=<name>` preselects a program, e.g.
+`?provider=IMEA%20(Idaho)`; otherwise the first program is shown, as in Sigma. Basic embed:
 
 ```html
 <iframe src="https://<project>.pages.dev/?embed=1" title="Music educator mentoring opportunities"
@@ -74,7 +77,7 @@ Auto-height (optional): the page posts its height to the parent window.
 </script>
 ```
 
-Below 760px wide (phones, narrow sidebars) the table switches to one card per program.
+The cards drop to two columns below 1000px wide and one column below 560px.
 
 ## Known data quirks (left as-is in the mirror)
 

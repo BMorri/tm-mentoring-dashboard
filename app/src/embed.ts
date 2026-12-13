@@ -1,5 +1,5 @@
 /**
- * Embed support. Add ?embed=1 to hide the page header and footer.
+ * Embed support. ?embed=1 trims outer page padding for iframes.
  * The page posts its height to the parent so the host page can size the iframe:
  *   window.addEventListener("message", e => { if (e.data?.type === "tm-mentoring:height") iframe.style.height = e.data.height + "px"; });
  */
