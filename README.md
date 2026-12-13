@@ -47,7 +47,10 @@ Yamaha, Music Will, Florida Bandmasters, Education Through Music), for 29 in tot
 ## Cloudflare Pages
 
 Git-connected project: root directory `app`, build command `npm run build`, output `dist`.
-`app/.node-version` pins Node 22. `app/public/_headers` allows the site to be framed on any domain.
+`app/.node-version` pins Node 22.
+
+Or as a Worker (static assets): connect the repo under Workers, root directory `/`, build command
+`cd app && npm ci && npm run build`, deploy command `npx wrangler deploy` (reads `wrangler.jsonc`). `app/public/_headers` allows the site to be framed on any domain.
 
 ## Embedding
 
