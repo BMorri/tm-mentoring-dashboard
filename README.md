@@ -60,14 +60,14 @@ Or as a Worker (static assets): connect the repo under Workers, root directory `
 `?provider=IMEA%20(Idaho)`; otherwise the first program is shown, as in Sigma. Basic embed:
 
 ```html
-<iframe src="https://<project>.pages.dev/?embed=1" title="Music educator mentoring opportunities"
+<iframe src="https://tm-mentoring-dashboard.bobm-0f2.workers.dev/?embed=1" title="Music Education Mentoring Dashboard"
         style="width:100%;height:900px;border:0" loading="lazy"></iframe>
 ```
 
 Auto-height (optional): the page posts its height to the parent window.
 
 ```html
-<iframe id="tm-mentoring" src="https://<project>.pages.dev/?embed=1" title="Music educator mentoring opportunities"
+<iframe id="tm-mentoring" src="https://tm-mentoring-dashboard.bobm-0f2.workers.dev/?embed=1" title="Music Education Mentoring Dashboard"
         style="width:100%;height:900px;border:0" loading="lazy"></iframe>
 <script>
   window.addEventListener("message", function (e) {
