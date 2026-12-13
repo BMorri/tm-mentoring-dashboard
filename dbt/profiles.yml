@@ -1,0 +1,7 @@
+tm_mentoring:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "../data/tm_mentoring.duckdb"
+      threads: 4

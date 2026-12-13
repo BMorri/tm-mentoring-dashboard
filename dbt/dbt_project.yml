@@ -1,0 +1,19 @@
+name: tm_mentoring
+version: "0.1.0"
+config-version: 2
+profile: tm_mentoring
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+vars:
+  staged_dir: "../data/staged"
+models:
+  tm_mentoring:
+    staging: {+materialized: view}
+    marts: {+materialized: table}
+seeds:
+  tm_mentoring:
+    sigma_answer_key:
+      +column_types: {description_length: integer}
+flags:
+  send_anonymous_usage_stats: false
