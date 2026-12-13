@@ -5,7 +5,11 @@ select
     -- State named in parentheses, e.g. "CMEA (California)" -> California
     -- (a few state organizations name the state without parentheses; see seeds/provider_states.csv)
     coalesce(nullif(trim(regexp_extract(p.program_provider, '\(([^)]*)\)?', 1)), ''), ps.state_name) as state_name,
-    case when p.geographic_reach = 'National' then 'National' else 'State' end as reach_type,
+    -- Programs with no identifiable state (e.g. Education Through Music) are treated like national
+    -- programs for the state filter, so they show up for every state.
+    case when p.geographic_reach = 'National'
+           or coalesce(nullif(trim(regexp_extract(p.program_provider, '\(([^)]*)\)?', 1)), ''), ps.state_name) is null
+         then 'National' else 'State' end as reach_type,
     -- Multi-value fields as tag lists
     list_transform(string_split(p.target_audience, ','), lambda x: trim(x)) as audience_tags,
     list_transform(string_split(p.duration, ','), lambda x: trim(x))        as duration_tags,

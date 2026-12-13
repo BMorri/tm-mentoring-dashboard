@@ -89,7 +89,7 @@ description typos (iprovides, discipine, opportunites, clincians), and timelines
 **Finder filters** (above the description panel) narrow the provider dropdown, which is now alphabetical:
 - *Your state*: that state's programs plus national programs (national ones are open to everyone).
   State comes from the provider name or `seeds/provider_states.csv`; Education Through Music has no
-  state yet, so it only shows under All states.
+  state, so it is treated like a national program and shows for every state.
 - *Specialty*: programs tagged with that specialty plus those that match mentors to the mentee's area ("Mentee's choice").
 - *Early-career focus* (target audience mentions first-year / first 1-3 / 1-5 years), *Virtual or hybrid*,
   *No application required*.
