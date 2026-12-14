@@ -1,8 +1,9 @@
 # TeachMusic mentoring opportunities directory
 
 A static, embeddable rebuild of the Sigma workbook **TM Mentoring 2026** ("Music Education Mentoring
-Dashboard"): pick a program provider and see that program's description, eight detail cards and its
-page/application link. Layout and colors follow the Sigma page; the Teach Music logo is in
+Dashboard"): pick your state (step 1), then a program (step 2), and see that program's description, eight
+detail cards and its page/application link. Picking a state jumps to that state's own program; the program list is
+grouped into state and national programs. Specialty and the checkbox filters sit under "More filters". Layout and colors follow the Sigma page; the Teach Music logo is in
 `app/public/brand/teachmusic.png`. Same pattern as the Prop 28 rebuild
 (dbt + DuckDB pipeline, React front end on Cloudflare Pages).
 

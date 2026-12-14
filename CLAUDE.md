@@ -12,5 +12,8 @@ Music Education Mentoring Dashboard for Teach Music, rebuilt from the Sigma work
 - Decisions so far: mirror Sigma layout (logo, dropdown, description panel, 8 cards, link button);
   Missouri link overridden to http://mmea.net/ (seeds/source_corrections.csv); finder filters added;
   programs with no state (Education Through Music) show for every state.
+- Dec 2026: Bob found the provider/state dropdowns confusing; chose a guided two-step layout (1. Your state,
+  2. Choose a program, grouped state/national, state pick opens that state's own program; other filters under
+  "More filters"). The program dropdown no longer sits in the title row.
 - Must stay embeddable (iframe snippet in README; ?embed=1, ?provider=).
 - Not yet approved: US map, last-verified dates / link checks, share link, suggest-a-program, original logo file.
