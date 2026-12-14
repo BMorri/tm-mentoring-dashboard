@@ -57,7 +57,9 @@ Or as a Worker (static assets): connect the repo under Workers, root directory `
 ## Embedding
 
 `?embed=1` trims the outer padding for iframes. `?provider=<name>` preselects a program, e.g.
-`?provider=IMEA%20(Idaho)`; otherwise the first program is shown, as in Sigma. Basic embed:
+`?provider=IMEA%20(Idaho)`; otherwise the first program is shown, as in Sigma. `?state=<state name>` (e.g.
+`?state=Alabama`) preselects the state filter; a state with no program of its own shows the national programs
+with a note. The Alt Cert dashboard links here this way, and reads `data/programs.json` (CORS is open for `/data/*`). Basic embed:
 
 ```html
 <iframe src="https://tm-mentoring-dashboard.bobm-0f2.workers.dev/?embed=1" title="Music Education Mentoring Dashboard"
