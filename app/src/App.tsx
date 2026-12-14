@@ -41,11 +41,16 @@ export default function App() {
     history.replaceState(null, "", url);
   };
 
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  // ?state=<name> (e.g. ?state=Alabama, used by the Alt Cert dashboard) preselects the state filter.
+  const [filters, setFilters] = useState<Filters>(() => {
+    const st = new URLSearchParams(location.search).get("state")?.trim();
+    return st ? { ...NO_FILTERS, state: st } : NO_FILTERS;
+  });
   const states = useMemo(
-    () => [...new Set((programs ?? []).map((x) => x.state_name).filter((x): x is string => !!x))].sort(),
-    [programs],
+    () => [...new Set([...(programs ?? []).map((x) => x.state_name), filters.state].filter((x): x is string => !!x))].sort(),
+    [programs, filters.state],
   );
+  const stateHasOwn = !filters.state || (programs ?? []).some((x) => x.state_name === filters.state && x.reach_type === "State");
   const matching = useMemo(
     () => (programs ?? []).filter((x) => matches(x, filters))
       .sort((a, b) => a.program_provider.localeCompare(b.program_provider)),
@@ -106,7 +111,8 @@ export default function App() {
         </div>
         <div className="finder-status" aria-live="polite">
           <strong>{matching.length}</strong> of {programs?.length ?? 0} programs match
-          {filters.state && <> &middot; includes national programs open to all states</>}
+          {filters.state && stateHasOwn && <> &middot; includes national programs open to all states</>}
+          {filters.state && !stateHasOwn && <> &middot; no {filters.state}-specific program is listed yet; these national programs are open to everyone</>}
           {filtered && <button className="clear" onClick={() => setFilters(NO_FILTERS)}>Clear filters</button>}
         </div>
       </section>
